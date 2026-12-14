@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "./sentaku-theme.css";
+
+/* Dark-first: tell the browser so scrollbars and form controls match. */
+html {
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    background: #050807;
+    color: #eaf2ee;
+    font-family: var(--st-font-body);
+    font-size: 15px;
+    line-height: 22px;
+  }
+}
+
+/* The loading line on the splash screen. */
+@keyframes st-slide {
+  0% { left: -40%; }
+  100% { left: 100%; }
+}
+.st-loader {
+  animation: st-slide 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-loader {
+    animation: none;
+    left: 30%;
+  }
+}
