@@ -31,6 +31,22 @@ const PATHS = {
       <path d="M3 3l18 18" />
     </>
   ),
+  question: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.3a2.6 2.6 0 1 1 3.6 2.4c-.7.4-1.1 1-1.1 1.8M12 17h.01" />
+    </>
+  ),
+  cart: (
+    <>
+      <path d="M3 4h3l2.5 11h10L21 7H7" />
+      <circle cx="10" cy="19" r="1.5" />
+      <circle cx="18" cy="19" r="1.5" />
+    </>
+  ),
+  spark: <path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z" />,
+  chevron: <path d="M9 5l7 7-7 7" />,
+  check: <path d="M5 12l5 5 9-10" />,
   logout: <path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9" />,
   lock: (
     <>

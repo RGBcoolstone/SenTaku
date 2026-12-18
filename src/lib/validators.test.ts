@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   ageOn,
+  passwordStrength,
+  validateBio,
+  validateDisplayName,
+  validatePostText,
   parseDateInput,
   todayInputValue,
   validateDob,
@@ -25,8 +29,37 @@ describe("username", () => {
 });
 
 describe("password", () => {
-  it("8+ characters is fine", () => expect(validatePassword("12345678")).toBeNull());
+  it("8+ characters that aren't common is fine", () => expect(validatePassword("blue-tree-92")).toBeNull());
   it("short is rejected", () => expect(validatePassword("1234567")).not.toBeNull());
+  it("a very common password is rejected", () => expect(validatePassword("password123")).not.toBeNull());
+  it("a repeated character is rejected", () => expect(validatePassword("aaaaaaaaaa")).not.toBeNull());
+  it("a password containing the username is rejected", () =>
+    expect(validatePassword("mykurogane99", ["kurogane"])).not.toBeNull());
+  it("short bits of the username are ignored", () => expect(validatePassword("blue-tree-92", ["ab"])).toBeNull());
+});
+
+describe("password strength", () => {
+  it("nothing typed gives no reading", () => expect(passwordStrength("").label).toBe(""));
+  it("under 8 is too short", () => expect(passwordStrength("abc").label).toBe("Too short"));
+  it("common password is flagged", () => expect(passwordStrength("password123").score).toBe(1));
+  it("lowercase only is weak", () => expect(passwordStrength("abcdefghijk").score).toBe(1));
+  it("letters plus number is okay", () => expect(passwordStrength("abcdefgh1").score).toBe(2));
+  it("mixed case plus number is good", () => expect(passwordStrength("Abcdefgh1").score).toBe(3));
+  it("long with every kind of character is strong", () => expect(passwordStrength("Blue-Tree-Grows-92!").score).toBe(4));
+  it("strong has no tips", () => expect(passwordStrength("Blue-Tree-Grows-92!").tips.length).toBe(0));
+  it("weak has tips", () => expect(passwordStrength("abcdefghijk").tips.length > 0).toBe(true));
+});
+
+describe("posts and profile", () => {
+  it("empty post rejected", () => expect(validatePostText("   ")).not.toBeNull());
+  it("normal post fine", () => expect(validatePostText("Just finished the finale")).toBeNull());
+  it("501 characters rejected", () => expect(validatePostText("a".repeat(501))).not.toBeNull());
+  it("500 characters fine", () => expect(validatePostText("a".repeat(500))).toBeNull());
+  it("emoji count as one character", () => expect(validatePostText("😀".repeat(500))).toBeNull());
+  it("display name needed", () => expect(validateDisplayName(" ")).not.toBeNull());
+  it("display name too long", () => expect(validateDisplayName("a".repeat(41))).not.toBeNull());
+  it("bio can be empty", () => expect(validateBio("")).toBeNull());
+  it("bio too long", () => expect(validateBio("a".repeat(151))).not.toBeNull());
 });
 
 describe("age", () => {

@@ -18,7 +18,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!user) return;
-    if (profile.status === "ready") router.replace("/");
+    if (profile.status === "ready") router.replace("/home");
     else if (profile.status === "missing") router.replace("/complete-profile");
   }, [user, profile.status, router]);
 

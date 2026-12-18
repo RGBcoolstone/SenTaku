@@ -4,7 +4,16 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import {
+  useId,
+  useState,
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+} from "react";
+
+import { passwordStrength } from "@/lib/validators";
 
 import { Icon } from "./Icon";
 
@@ -173,5 +182,91 @@ export function PointsBadge({ points }: { points: number }) {
       <span className="st-h2">{points.toLocaleString("en-NG")}</span>
       <span className="text-sm font-bold">OP</span>
     </span>
+  );
+}
+
+/** A round "photo" made from the first letter of a name, in a colour picked from the username. */
+const AVATAR_COLORS = ["bg-sakura", "bg-cyan", "bg-sunset", "bg-violet", "bg-gold", "bg-emerald"];
+
+function hashOf(text: string): number {
+  let h = 0;
+  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h;
+}
+
+export function Avatar({ name, seed, size = 40 }: { name: string; seed?: string; size?: number }) {
+  const color = AVATAR_COLORS[hashOf(seed ?? name) % AVATAR_COLORS.length];
+  const letter = [...name.trim()][0]?.toUpperCase() ?? "?";
+  return (
+    <span
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}
+      className={`grid shrink-0 place-items-center rounded-full font-bold text-ink ${color}`}
+      aria-hidden="true"
+    >
+      {letter}
+    </span>
+  );
+}
+
+/** The bar under the password box: how strong it is, and one tip to make it stronger. */
+const strengthColors = ["bg-ink3", "bg-danger", "bg-sunset", "bg-emerald-hi", "bg-emerald"];
+
+export function PasswordStrength({ password, avoid = [] }: { password: string; avoid?: string[] }) {
+  if (password === "") return null;
+  const s = passwordStrength(password, avoid);
+  const level = s.score === 0 ? 1 : s.score; // "too short" still shows one red segment
+  return (
+    <div className="flex flex-col gap-1.5" aria-live="polite">
+      <div className="flex gap-1.5" aria-hidden="true">
+        {[1, 2, 3, 4].map((i) => (
+          <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= level ? strengthColors[level] : "bg-ink3"}`} />
+        ))}
+      </div>
+      <p className="text-xs">
+        <span className="font-bold text-fg">{s.label}</span>
+        {s.tips[0] ? <span className="text-muted"> · {s.tips[0]}</span> : null}
+      </p>
+    </div>
+  );
+}
+
+/** Multi-line text box with a label, an optional counter and an error. */
+interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  label: string;
+  error?: string | null;
+  counter?: string;
+}
+
+export function TextArea({ label, error, counter, id, className = "", ...rest }: TextAreaProps) {
+  const autoId = useId();
+  const fieldId = id ?? autoId;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={fieldId} className="text-[13px] text-muted">
+        {label}
+      </label>
+      <textarea
+        id={fieldId}
+        aria-invalid={error ? true : undefined}
+        className={`min-h-24 w-full resize-y rounded-st-md border bg-ink2 p-4 text-fg outline-none placeholder:text-muted focus:ring-2 focus:ring-emerald/40 ${
+          error ? "border-danger" : "border-line-strong focus:border-emerald"
+        } ${className}`}
+        {...rest}
+      />
+      <div className="flex justify-between text-xs">
+        <span className="text-danger">{error ?? ""}</span>
+        {counter ? <span className="text-muted">{counter}</span> : null}
+      </div>
+    </div>
+  );
+}
+
+/** A spinner with a label, for "loading the feed". */
+export function Loading({ label }: { label: string }) {
+  return (
+    <div className="flex items-center justify-center gap-3 py-10 text-muted">
+      <span className="inline-block size-5 animate-spin rounded-full border-2 border-emerald border-t-transparent" />
+      {label}
+    </div>
   );
 }

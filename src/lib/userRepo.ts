@@ -12,6 +12,7 @@ import {
   onSnapshot,
   runTransaction,
   serverTimestamp,
+  updateDoc,
   type DocumentSnapshot,
   type Unsubscribe,
 } from "firebase/firestore";
@@ -102,4 +103,13 @@ export function watchProfile(uid: string, onState: (state: ProfileState) => void
     },
     () => onState({ status: "error" }),
   );
+}
+
+/**
+ * Saves the parts of the profile a person may edit. The security rules allow
+ * ONLY these fields to change (not points, rank or username).
+ * Note: posts already written keep the old name. They're a snapshot.
+ */
+export async function updateProfile(uid: string, data: { displayName: string; bio: string }): Promise<void> {
+  await updateDoc(doc(db, "users", uid), { displayName: data.displayName.trim(), bio: data.bio.trim() });
 }

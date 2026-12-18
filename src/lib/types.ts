@@ -23,3 +23,14 @@ export type ProfileState =
   | { status: "missing" } // signed in, but no profile yet -> pick a username
   | { status: "ready"; profile: UserProfile }
   | { status: "error" };
+
+/** One post in the feed. */
+export interface Post {
+  id: string;
+  authorUid: string;
+  /** Copied onto the post when it's written, so the feed needs no extra reads. */
+  authorUsername: string;
+  authorDisplayName: string;
+  text: string;
+  createdAt: Date;
+}

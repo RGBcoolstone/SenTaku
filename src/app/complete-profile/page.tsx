@@ -33,7 +33,7 @@ export default function CompleteProfilePage() {
 
   useEffect(() => {
     if (user === null) router.replace("/login");
-    else if (user && profile.status === "ready") router.replace("/");
+    else if (user && profile.status === "ready") router.replace("/home");
   }, [user, profile.status, router]);
 
   if (user && profile.status === "error") return <ProfileError />;

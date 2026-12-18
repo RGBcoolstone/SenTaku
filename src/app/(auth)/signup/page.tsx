@@ -15,7 +15,17 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
 import { useAuth } from "@/components/AuthProvider";
-import { BrandMark, Button, Checkbox, ErrorBanner, GoogleButton, OrDivider, PasswordField, TextField } from "@/components/ui";
+import {
+  BrandMark,
+  Button,
+  Checkbox,
+  ErrorBanner,
+  GoogleButton,
+  OrDivider,
+  PasswordField,
+  PasswordStrength,
+  TextField,
+} from "@/components/ui";
 import { AuthFailure, signInWithGoogle, signUpWithEmail } from "@/lib/authRepo";
 import { createProfile, isUsernameAvailable } from "@/lib/userRepo";
 import {
@@ -40,13 +50,16 @@ export default function SignupPage() {
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
+  // Things a password shouldn't contain: your username or the first part of your email.
+  const avoid = [username, email.split("@")[0]];
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     const dob = parseDateInput(dobText);
     const next: Errors = {
       email: validateEmail(email),
       username: validateUsername(username),
-      password: validatePassword(password),
+      password: validatePassword(password, avoid),
       dob: validateDob(dob),
       terms: terms ? null : "You need to agree to continue.",
     };
@@ -135,6 +148,9 @@ export default function SignupPage() {
           onChange={(e) => setPassword(e.target.value)}
           error={errors.password}
         />
+        <div className="-mt-2">
+          <PasswordStrength password={password} avoid={avoid} />
+        </div>
         <TextField
           label="Date of birth"
           type="date"
